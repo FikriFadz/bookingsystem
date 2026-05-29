@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BookEase — Booking System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/components.css" />
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <header class="navbar">
+        <div class="navbar__brand">BookEase</div>
+        <nav class="navbar__links">
+            <a href="#" class="nav-link active" data-view="home">Home</a>
+            <a href="#" class="nav-link" data-view="booking">Book Now</a>
+            <a href="#" class="nav-link" data-view="my-bookings">My Bookings</a>
+            <a href="#" class="nav-link" data-view="admin">Admin</a>
+        </nav>
+        <div class="navbar__actions">
+            <span id="user-display" class="user-badge hidden"></span>
+            <button id="auth-btn" class="btn btn--outline btn--sm">Sign In</button>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT VIEWS -->
+    <main class="main-container">
+
+        <!-- HOME VIEW -->
+        <section id="view-home" class="view active">
+            <div class="hero">
+                <h1 class="hero__title">Book your slot,<br><span class="accent">effortlessly.</span></h1>
+                <p class="hero__sub">Simple scheduling powered by Google Sheets. No account required to browse.</p>
+                <div class="hero__cta">
+                    <button class="btn btn--primary" onclick="showView('booking')">Make a Booking</button>
+                    <button class="btn btn--ghost" onclick="showView('my-bookings')">View My Bookings</button>
+                </div>
+            </div>
+            <div class="stats-row" id="stats-row">
+                <div class="stat-card"><span class="stat-number" id="stat-total">—</span><span class="stat-label">Total
+                        Bookings</span></div>
+                <div class="stat-card"><span class="stat-number" id="stat-today">—</span><span
+                        class="stat-label">Today</span></div>
+                <div class="stat-card"><span class="stat-number" id="stat-available">—</span><span
+                        class="stat-label">Slots Available</span></div>
+            </div>
+        </section>
+
+        <!-- BOOKING FORM VIEW -->
+        <section id="view-booking" class="view">
+            <div class="view-header">
+                <h2>New Booking</h2>
+                <p>Fill in the form below. All fields are required.</p>
+            </div>
+            <form id="booking-form" class="card form-card" novalidate>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="f-name">Full Name</label>
+                        <input type="text" id="f-name" placeholder="Ahmad bin Ali" required />
+                        <span class="field-error"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="f-email">Email</label>
+                        <input type="email" id="f-email" placeholder="you@email.com" required />
+                        <span class="field-error"></span>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="f-phone">Phone</label>
+                        <input type="tel" id="f-phone" placeholder="+60 12-345 6789" />
+                        <span class="field-error"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="f-service">Service</label>
+                        <select id="f-service" required>
+                            <option value="">Select a service…</option>
+                            <option value="consultation">Consultation (30 min)</option>
+                            <option value="session">Full Session (60 min)</option>
+                            <option value="follow-up">Follow-up (15 min)</option>
+                        </select>
+                        <span class="field-error"></span>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="f-date">Date</label>
+                        <input type="date" id="f-date" required />
+                        <span class="field-error"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="f-time">Time Slot</label>
+                        <select id="f-time" required>
+                            <option value="">Pick a date first…</option>
+                        </select>
+                        <span class="field-error"></span>
+                    </div>
+                </div>
+                <div class="form-group full">
+                    <label for="f-notes">Notes (optional)</label>
+                    <textarea id="f-notes" rows="3" placeholder="Any special requests or information…"></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn--primary" id="submit-btn">Confirm Booking</button>
+                    <span id="form-status" class="form-status"></span>
+                </div>
+            </form>
+        </section>
+
+        <!-- MY BOOKINGS VIEW -->
+        <section id="view-my-bookings" class="view">
+            <div class="view-header">
+                <h2>My Bookings</h2>
+                <div class="lookup-bar">
+                    <input type="email" id="lookup-email" placeholder="Enter your email…" />
+                    <button class="btn btn--primary btn--sm" onclick="lookupBookings()">Look Up</button>
+                </div>
+            </div>
+            <div id="bookings-list" class="bookings-grid"></div>
+        </section>
+
+        <!-- ADMIN VIEW -->
+        <section id="view-admin" class="view">
+            <div class="view-header">
+                <h2>Admin Dashboard</h2>
+                <div class="admin-toolbar">
+                    <input type="text" id="admin-search" placeholder="Search by name, email…"
+                        oninput="filterAdminTable(this.value)" />
+                    <select id="admin-filter-status" onchange="filterAdminTable()">
+                        <option value="">All statuses</option>
+                        <option value="confirmed">Confirmed</option>
+                        <option value="pending">Pending</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                    <button class="btn btn--outline btn--sm" onclick="loadAdminData()">↺ Refresh</button>
+                    <button class="btn btn--ghost btn--sm" onclick="exportCSV()">Export CSV</button>
+                </div>
+            </div>
+            <div class="table-wrapper card">
+                <table id="admin-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Service</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-tbody"></tbody>
+                </table>
+                <p id="admin-empty" class="empty-state hidden">No bookings found.</p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL (confirm / cancel) -->
+    <div id="modal-overlay" class="modal-overlay hidden">
+        <div class="modal">
+            <h3 id="modal-title">Confirm Action</h3>
+            <p id="modal-body"></p>
+            <div class="modal-actions">
+                <button class="btn btn--outline" onclick="closeModal()">Cancel</button>
+                <button class="btn btn--danger" id="modal-confirm-btn">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="js/utils.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/calendar.js"></script>
+    <script src="js/booking.js"></script>
+    <script src="js/admin.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        // Initial load
+        document.addEventListener('DOMContentLoaded', () => {
+            setMinDate();
+            loadStats();
+            setupNavLinks();
+        });
+    </script>
+</body>
+
+</html>
